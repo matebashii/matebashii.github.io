@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>タグ索引 — マテ葉椎</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: #ffffff;
+      color: #556b2f;
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding:
+        max(64px, env(safe-area-inset-top))
+        max(24px, env(safe-area-inset-right))
+        max(64px, env(safe-area-inset-bottom))
+        max(24px, env(safe-area-inset-left));
+      line-height: 2.0;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+    header {
+      margin-bottom: 48px;
+      text-align: center;
+    }
+    .site-title {
+      font-size: 16px;
+      letter-spacing: 0.2em;
+      margin: 0 0 8px;
+      font-weight: 400;
+    }
+    .site-title a {
+      color: #556b2f;
+      text-decoration: none;
+    }
+    .page-label {
+      font-size: 13px;
+      color: #8a9673;
+      letter-spacing: 0.15em;
+      margin: 0;
+    }
+    .tag-index {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px 18px;
+      justify-content: center;
+      margin-bottom: 56px;
+      font-size: 14px;
+    }
+    .tag-index a {
+      color: #6b7b4c;
+      text-decoration: none;
+      border-bottom: 1px solid #d5dcc8;
+      padding-bottom: 1px;
+    }
+    .tag-index a:hover {
+      color: #556b2f;
+      border-bottom-color: #556b2f;
+    }
+    section {
+      text-align: left;
+      margin-bottom: 48px;
+      scroll-margin-top: 32px;
+    }
+    h2 {
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.1em;
+      color: #556b2f;
+      border-bottom: 1px solid #e2e6da;
+      padding-bottom: 6px;
+      margin: 0 0 16px;
+    }
+    .tag-posts {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      font-size: 14px;
+    }
+    .tag-posts li {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+    .date {
+      color: #8a9673;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .tag-posts a {
+      color: #556b2f;
+      text-decoration: none;
+      border-bottom: 1px solid #d5dcc8;
+    }
+    .tag-posts a:hover {
+      border-bottom-color: #556b2f;
+    }
+    .back-link {
+      margin-top: 56px;
+      text-align: center;
+      font-size: 14px;
+    }
+    .back-link a {
+      color: #6b7b4c;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: border-color 0.2s;
+    }
+    .back-link a:hover {
+      border-bottom-color: #6b7b4c;
+    }
+    footer {
+      margin-top: 64px;
+      text-align: center;
+      font-size: 12px;
+      color: #8a9673;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="site-title"><a href="./">マテ葉椎</a></p>
+      <p class="page-label">タグ索引</p>
+    </header>
+
+    <nav class="tag-index" aria-label="タグ一覧">
+      <a href="#water">#水辺</a>
+      <a href="#space">#空間</a>
+    </nav>
+
+    <main>
+      <section id="water">
+        <h2>#水辺</h2>
+        <ul class="tag-posts">
+          <li>
+            <span class="date">2026.12.29</span>
+            <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-29.html">はじめの記録</a></span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="space">
+        <h2>#空間</h2>
+        <ul class="tag-posts">
+          <li>
+            <span class="date">2026.12.29</span>
+            <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-29.html">はじめの記録</a></span>
+          </li>
+        </ul>
+      </section>
+
+      <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
+    </main>
+
+    <footer>
+      &copy; 2026 マテ葉椎
+    </footer>
+  </div>
+</body>
+</html>
