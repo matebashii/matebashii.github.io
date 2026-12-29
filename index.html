@@ -11,6 +11,9 @@
     * {
       box-sizing: border-box;
     }
+    html {
+      scroll-behavior: smooth;
+    }
     html, body {
       margin: 0;
       padding: 0;
@@ -53,12 +56,29 @@
       margin: 0;
     }
     .hero-image {
-      margin: 0 0 48px;
+      margin: 0 0 16px;
     }
     .hero-image img {
       display: block;
       width: 100%;
       height: auto;
+    }
+    .quick-nav {
+      display: flex;
+      justify-content: center;
+      gap: 24px;
+      font-size: 13px;
+      margin: 0 0 56px;
+    }
+    .quick-nav a {
+      color: #6b7b4c;
+      text-decoration: none;
+      border-bottom: 1px solid #d5dcc8;
+      padding-bottom: 1px;
+    }
+    .quick-nav a:hover {
+      color: #556b2f;
+      border-bottom-color: #556b2f;
     }
     section {
       margin-bottom: 56px;
@@ -88,6 +108,18 @@
       color: #556b2f;
       border-bottom-color: #556b2f;
     }
+    .category-block {
+      margin-bottom: 28px;
+    }
+    .category-block:last-child {
+      margin-bottom: 0;
+    }
+    .category-title {
+      font-size: 13px;
+      color: #8a9673;
+      letter-spacing: 0.1em;
+      margin: 0 0 10px;
+    }
     .log-list {
       list-style: none;
       padding: 0;
@@ -96,14 +128,21 @@
     .log-list li {
       display: flex;
       gap: 16px;
-      margin-bottom: 16px;
+      margin-bottom: 12px;
       font-size: 15px;
       align-items: baseline;
+    }
+    .log-list li:last-child {
+      margin-bottom: 0;
     }
     .date {
       color: #8a9673;
       font-size: 13px;
       white-space: nowrap;
+    }
+    .empty-note {
+      color: #8a9673;
+      font-size: 14px;
     }
     .log-list a {
       color: #556b2f;
@@ -117,12 +156,6 @@
     }
     .about-text {
       font-size: 15px;
-      margin: 0 0 12px;
-    }
-    .author-sign {
-      text-align: right;
-      color: #8a9673;
-      font-size: 13px;
       margin: 0;
     }
     footer {
@@ -145,18 +178,45 @@
       <img src="hero.jpg" alt="富津岬の風景">
     </figure>
 
+    <nav class="quick-nav" aria-label="ページ内案内">
+      <a href="#logs">記憶</a>
+      <a href="#about">このサイトについて</a>
+    </nav>
+
     <main>
       <section id="logs">
         <div class="section-header">
           <h2>記憶</h2>
           <a href="tags.html" class="tag-link">タグ索引 →</a>
         </div>
-        <ul class="log-list">
-          <li>
-            <span class="date">2026.12.29</span>
-            <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-29.html">はじめの記憶</a></span>
-          </li>
-        </ul>
+
+        <div class="category-block">
+          <h3 class="category-title"><ruby>雑識<rt>ぞうしき</rt></ruby></h3>
+          <ul class="log-list">
+            <li>
+              <span class="date">2026.12.29</span>
+              <a href="2026-12-29.html">はじめの記憶</a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="category-block">
+          <h3 class="category-title">断片</h3>
+          <ul class="log-list">
+            <li>
+              <span class="empty-note">まだありません</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="category-block">
+          <h3 class="category-title">試作</h3>
+          <ul class="log-list">
+            <li>
+              <span class="empty-note">まだありません</span>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section id="about">
@@ -169,7 +229,7 @@
       </section>
     </main>
 
-        <footer>
+    <footer>
       &copy; 2026 トージ
     </footer>
   </div>
