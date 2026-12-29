@@ -23,33 +23,123 @@
     body {
       display: flex;
       flex-direction: column;
-      justify-content: center;
       align-items: center;
-      text-align: center;
       padding:
         max(64px, env(safe-area-inset-top))
         max(24px, env(safe-area-inset-right))
-        max(80px, env(safe-area-inset-bottom))
+        max(48px, env(safe-area-inset-bottom))
         max(24px, env(safe-area-inset-left));
       line-height: 2.0;
+    }
+    .container {
+      width: 100%;
+      max-width: 560px;
+      margin: auto 0;
+      text-align: center;
     }
     h1 {
       font-size: clamp(24px, 6vw, 30px);
       letter-spacing: 0.2em;
-      margin: 0 0 28px;
+      margin: 0 0 16px;
       font-weight: 400;
     }
-    p {
+    .subtitle {
       font-size: clamp(14px, 3.8vw, 15px);
       color: #6b7b4c;
-      max-width: 32rem;
+      margin: 0 0 40px;
+    }
+    nav {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      margin-bottom: 64px;
+      font-size: 14px;
+    }
+    nav a {
+      color: #556b2f;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+      padding-bottom: 2px;
+      transition: border-color 0.2s;
+    }
+    nav a:hover {
+      border-bottom-color: #556b2f;
+    }
+    section {
+      text-align: left;
+      margin-bottom: 56px;
+    }
+    h2 {
+      font-size: 14px;
+      font-weight: 400;
+      letter-spacing: 0.15em;
+      color: #6b7b4c;
+      border-bottom: 1px solid #e2e6da;
+      padding-bottom: 8px;
+      margin: 0 0 20px;
+    }
+    .log-list {
+      list-style: none;
+      padding: 0;
       margin: 0;
-      overflow-wrap: anywhere;
+      font-size: 14px;
+    }
+    .log-list li {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 12px;
+    }
+    .date {
+      color: #8a9673;
+      white-space: nowrap;
+      font-size: 13px;
+    }
+    .about-text {
+      font-size: 14px;
+      color: #556b2f;
+      margin: 0;
+    }
+    footer {
+      margin-top: 48px;
+      font-size: 12px;
+      color: #8a9673;
+      letter-spacing: 0.1em;
     }
   </style>
 </head>
 <body>
-  <h1>マテ葉椎</h1>
-  <p>水辺、街の隙間。</p>
+  <div class="container">
+    <header>
+      <h1>マテ葉椎</h1>
+      <p class="subtitle">水辺、街の隙間。</p>
+      <nav>
+        <a href="#log">記録</a>
+        <a href="#about">について</a>
+      </nav>
+    </header>
+
+    <main>
+      <section id="log">
+        <h2>記録</h2>
+        <ul class="log-list">
+          <li>
+            <span class="date">2026.12.29</span>
+            <span>サイトを開設しました。</span>
+          </li>
+        </ul>
+      </section>
+
+      <section id="about">
+        <h2>について</h2>
+        <p class="about-text">
+          気が向いたときに少しずつ書いていく個人サイトです。
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      &copy; 2026 マテ葉椎
+    </footer>
+  </div>
 </body>
 </html>
