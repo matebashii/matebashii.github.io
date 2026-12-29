@@ -52,7 +52,9 @@
     article {
       text-align: left;
     }
-    .article-date {
+    .article-meta {
+      display: flex;
+      gap: 12px;
       font-size: 13px;
       color: #8a9673;
       margin: 0 0 8px;
@@ -69,8 +71,35 @@
       font-size: 15px;
       margin: 0 0 24px;
     }
+    .reference-box {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e6da;
+      font-size: 13px;
+      color: #6b7b4c;
+    }
+    .reference-box h2 {
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.12em;
+      margin: 0 0 12px;
+      color: #8a9673;
+    }
+    .reference-box ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .reference-box li {
+      margin-bottom: 6px;
+    }
+    .reference-box a {
+      color: #556b2f;
+      text-decoration: none;
+      border-bottom: 1px solid #d5dcc8;
+    }
     .back-link {
-      margin-top: 64px;
+      margin-top: 56px;
       text-align: center;
       font-size: 14px;
     }
@@ -101,13 +130,25 @@
 
     <main>
       <article>
-        <p class="article-date">2026.12.29</p>
+        <div class="article-meta">
+          <span>2026.12.29</span>
+          <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>]</span>
+        </div>
         <h1>はじめの記録</h1>
+
         <p>ここに本文を書きます。</p>
         <p>段落を分けたいときは、このように &lt;p&gt; と &lt;/p&gt; で囲みます。</p>
+
+        <aside class="reference-box">
+          <h2>参照・メモ</h2>
+          <ul>
+            <li>場所・対象：ここに入力</li>
+            <li>キーワード：#水辺 #空間</li>
+          </ul>
+        </aside>
       </article>
 
-      <p class="back-link"><a href="./">← トップへ戻る</a></p>
+      <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
 
     <footer>
