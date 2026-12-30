@@ -220,7 +220,7 @@ def article_page(a, prev_a, next_a):
       </article>{nav_html}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
-    <footer>&copy; {YEAR} {SITE_NAME}</footer>
+    <footer>&copy; {YEAR} トージ</footer>
   </div>
 </body>
 </html>
@@ -309,7 +309,7 @@ def index_page(articles):
         </ul>
       </section>
     </main>
-    <footer>&copy; {YEAR} {SITE_NAME}</footer>
+    <footer>&copy; {YEAR} トージ</footer>
   </div>
   <script>
     (() => {{
@@ -398,7 +398,7 @@ def tags_page(articles):
 {chr(10).join(sections)}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
-    <footer>&copy; {YEAR} {SITE_NAME}</footer>
+    <footer>&copy; {YEAR} トージ</footer>
   </div>
 </body>
 </html>
