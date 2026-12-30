@@ -1,0 +1,447 @@
+#!/usr/bin/env python3
+"""マテ葉椎 ビルドスクリプト。
+
+articles/*.md を読み、記事HTML・index.html・tags.html・feed.xml を生成する。
+使い方: python3 build.py
+"""
+import html
+import re
+from datetime import date, datetime, timezone
+from email.utils import format_datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+ARTICLES_DIR = ROOT / "articles"
+SITE_NAME = "マテ葉椎"
+SITE_DESC = "水辺や街の隙間、自転車で巡った場所や、手元で試している小さな実験の個人アーカイブ。"
+SITE_URL = "https://matebashii.github.io/"
+YEAR = date.today().year
+
+CATEGORIES = {
+    "雑識": ("zoshiki", "<ruby>雑識<rt>ぞうしき</rt></ruby>"),
+    "断片": ("danpen", "断片"),
+    "試作": ("shisaku", "試作"),
+}
+
+CSS_COMMON = """
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background-color: #ffffff; color: #556b2f;
+      font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      display: flex; flex-direction: column; align-items: center;
+      padding: max(64px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+               max(64px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+      line-height: 2.0;
+    }
+    .container { width: 100%; max-width: 560px; }
+    footer { margin-top: 64px; text-align: center; font-size: 12px; color: #71805a; letter-spacing: 0.1em; }
+    a { color: #556b2f; }
+"""
+
+
+def head(title, description, path=""):
+    url = SITE_URL + path
+    return f"""<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>{html.escape(title)}</title>
+  <meta name="description" content="{html.escape(description, quote=True)}">
+  <meta property="og:title" content="{html.escape(title, quote=True)}">
+  <meta property="og:description" content="{html.escape(description, quote=True)}">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{url}">
+  <meta property="og:image" content="{SITE_URL}hero.jpg">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="alternate" type="application/rss+xml" title="{SITE_NAME}" href="feed.xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
+"""
+
+
+def parse_article(path):
+    text = path.read_text(encoding="utf-8")
+    meta = {}
+    body = text
+    if text.startswith("---"):
+        _, fm, body = text.split("---", 2)
+        for line in fm.strip().splitlines():
+            if ":" in line:
+                k, v = line.split(":", 1)
+                meta[k.strip()] = v.strip()
+    tags = [t.strip() for t in meta.get("tags", "").split(",") if t.strip()]
+    return {
+        "stem": path.stem,
+        "title": meta.get("title", path.stem),
+        "date": meta.get("date", "1970-01-01"),
+        "category": meta.get("category", "雑識"),
+        "tags": tags,
+        "description": meta.get("description", ""),
+        "place": meta.get("place", ""),
+        "body": body.strip(),
+    }
+
+
+def inline(text):
+    text = html.escape(text)
+    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', text)
+    text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
+    text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
+    text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
+    text = re.sub(r"`([^`]+)`", r"<code>\1</code>", text)
+    return text
+
+
+def md_to_html(md):
+    out, lines, i = [], md.splitlines(), 0
+    while i < len(lines):
+        line = lines[i].rstrip()
+        if not line.strip():
+            i += 1
+            continue
+        m = re.match(r"^(#{1,3})\s+(.*)", line)
+        if m:
+            level = len(m.group(1)) + 1  # h1は記事タイトル用
+            out.append(f"<h{level}>{inline(m.group(2))}</h{level}>")
+            i += 1
+            continue
+        if line.startswith("> "):
+            buf = []
+            while i < len(lines) and lines[i].startswith("> "):
+                buf.append(lines[i][2:])
+                i += 1
+            out.append(f"<blockquote><p>{inline(' '.join(buf))}</p></blockquote>")
+            continue
+        if re.match(r"^[-*]\s+", line):
+            items = []
+            while i < len(lines) and re.match(r"^[-*]\s+", lines[i]):
+                items.append(re.sub(r"^[-*]\s+", "", lines[i]))
+                i += 1
+            lis = "\n".join(f"          <li>{inline(x)}</li>" for x in items)
+            out.append(f'<ul class="category-list">\n{lis}\n        </ul>')
+            continue
+        buf = [line]
+        i += 1
+        while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,3}\s|[-*]\s|> )", lines[i]):
+            buf.append(lines[i].strip())
+            i += 1
+        out.append(f"<p>{inline(''.join(buf))}</p>")
+    return "\n        ".join(out)
+
+
+def plain_excerpt(md, limit=120):
+    text = re.sub(r"[#>*`\-]", "", md)
+    text = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", text)
+    text = re.sub(r"\s+", " ", text).strip()
+    return text[:limit] + ("…" if len(text) > limit else "")
+
+
+def tag_slug(tag):
+    known = {"開設": "opening", "アーカイブ": "archive"}
+    if tag in known:
+        return known[tag]
+    slug = re.sub(r"[^0-9A-Za-z_-]+", "-", tag).strip("-").lower()
+    return slug or ("tag-" + str(abs(hash(tag)) % 100000))
+
+
+def fmt_date(d):
+    return d.replace("-", ".")
+
+
+def article_page(a, prev_a, next_a):
+    cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))[1]
+    desc = a["description"] or plain_excerpt(a["body"])
+    tag_links = " ".join(
+        f'<a href="tags.html#{tag_slug(t)}">#{html.escape(t)}</a>' for t in a["tags"]
+    )
+    ref_items = []
+    if a["place"]:
+        ref_items.append(f"<li>場所・対象：{html.escape(a['place'])}</li>")
+    if tag_links:
+        ref_items.append(f"<li>キーワード：{tag_links}</li>")
+    ref = ""
+    if ref_items:
+        ref = f"""
+        <aside class="reference-box">
+          <h2>参照・メモ</h2>
+          <ul>
+            {''.join(ref_items)}
+          </ul>
+        </aside>"""
+    nav = []
+    if prev_a:
+        nav.append(f'<a href="{prev_a["stem"]}.html">← {html.escape(prev_a["title"])}</a>')
+    if next_a:
+        nav.append(f'<a href="{next_a["stem"]}.html">{html.escape(next_a["title"])} →</a>')
+    nav_html = ""
+    if nav:
+        nav_html = f'\n      <nav class="prev-next">{"".join(f"<span>{n}</span>" for n in nav)}</nav>'
+    return head(f'{a["title"]} — {SITE_NAME}', desc, a["stem"] + ".html") + f"""  <style>{CSS_COMMON}
+    header {{ margin-bottom: 48px; text-align: center; }}
+    .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0; font-weight: 400; }}
+    .site-title a {{ text-decoration: none; }}
+    .article-meta {{ display: flex; gap: 12px; font-size: 13px; color: #71805a; margin: 0 0 8px; }}
+    h1 {{ font-size: clamp(20px, 5vw, 24px); font-weight: 400; letter-spacing: 0.08em;
+          margin: 0 0 36px; border-bottom: 1px solid #e2e6da; padding-bottom: 16px; }}
+    article p {{ font-size: 15px; margin: 0 0 24px; }}
+    article img {{ max-width: 100%; height: auto; }}
+    article blockquote {{ margin: 0 0 24px; padding-left: 1em; border-left: 1px solid #d5dcc8; color: #5f7040; }}
+    .category-list {{ list-style: none; padding: 0 0 0 1em; margin: 0 0 24px; font-size: 15px;
+                      border-left: 1px solid #d5dcc8; }}
+    .category-list li {{ margin-bottom: 10px; }}
+    .reference-box {{ margin-top: 48px; padding-top: 20px; border-top: 1px solid #e2e6da;
+                      font-size: 13px; color: #5f7040; }}
+    .reference-box h2 {{ font-size: 13px; font-weight: 400; letter-spacing: 0.12em;
+                         margin: 0 0 12px; color: #71805a; }}
+    .reference-box ul {{ list-style: none; padding: 0; margin: 0; }}
+    .reference-box li {{ margin-bottom: 6px; }}
+    .reference-box a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; }}
+    .prev-next {{ display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; font-size: 14px; }}
+    .prev-next a {{ color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; }}
+    .back-link {{ margin-top: 40px; text-align: center; font-size: 14px; }}
+    .back-link a {{ color: #5f7040; text-decoration: none; }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header><p class="site-title"><a href="./">{SITE_NAME}</a></p></header>
+    <main>
+      <article>
+        <div class="article-meta"><span>{fmt_date(a['date'])}</span><span>[{cat_html}]</span></div>
+        <h1>{html.escape(a['title'])}</h1>
+        {md_to_html(a['body'])}{ref}
+      </article>{nav_html}
+      <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
+    </main>
+    <footer>&copy; {YEAR} {SITE_NAME}</footer>
+  </div>
+</body>
+</html>
+"""
+
+
+def index_page(articles):
+    items = []
+    for a in articles:
+        cat_key, cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))
+        items.append(f"""          <li class="log-item" data-category="{cat_key}" data-date="{a['date']}">
+            <span class="date">{fmt_date(a['date'])}</span>
+            <span class="category-label">[{cat_html}]</span>
+            <a href="{a['stem']}.html">{html.escape(a['title'])}</a>
+          </li>""")
+    return head(SITE_NAME, SITE_DESC) + f"""  <style>{CSS_COMMON}
+    header {{ margin-bottom: 36px; text-align: center; }}
+    h1 {{ font-size: clamp(24px, 6vw, 32px); font-weight: 400; letter-spacing: 0.25em;
+          margin: 0 0 12px; padding-left: 0.25em; }}
+    .subtitle {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
+    .hero-image {{ margin: 0 0 16px; }}
+    .hero-image img {{ display: block; width: 100%; height: auto; }}
+    .quick-nav {{ display: flex; justify-content: center; gap: 24px; font-size: 13px; margin: 0 0 56px; }}
+    .quick-nav a {{ color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
+    section {{ margin-bottom: 56px; }}
+    .section-header {{ display: flex; justify-content: space-between; align-items: baseline;
+                       border-bottom: 1px solid #e2e6da; padding-bottom: 8px; margin-bottom: 16px; }}
+    h2 {{ font-size: 14px; font-weight: 400; letter-spacing: 0.15em; color: #71805a; margin: 0; }}
+    .tag-link {{ font-size: 13px; color: #71805a; text-decoration: none; }}
+    .controls {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline;
+                 gap: 12px 16px; margin-bottom: 24px; font-size: 13px; color: #71805a; }}
+    .filter-group {{ display: flex; flex-wrap: wrap; gap: 14px; }}
+    .filter-btn {{ appearance: none; font-family: inherit; font-size: 13px; color: #71805a; background: none;
+                   border: 0; border-bottom: 1px solid transparent; padding: 0 0 1px; cursor: pointer; }}
+    .filter-btn.is-active {{ color: #556b2f; border-bottom-color: #556b2f; }}
+    .sort-select {{ font-family: inherit; font-size: 13px; color: #71805a; background: none; border: 0;
+                    border-bottom: 1px solid #d5dcc8; border-radius: 0; padding: 0 4px 1px 0; cursor: pointer; }}
+    .log-list {{ list-style: none; padding: 0; margin: 0; }}
+    .log-item {{ display: flex; gap: 14px; margin-bottom: 14px; font-size: 15px; align-items: baseline; }}
+    .log-item.is-hidden {{ display: none; }}
+    .date, .category-label {{ color: #71805a; font-size: 13px; white-space: nowrap; }}
+    .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
+    .empty-msg {{ color: #71805a; font-size: 14px; }}
+    .about-text {{ font-size: 15px; margin: 0 0 16px; }}
+    .category-list {{ list-style: none; padding: 0 0 0 1em; margin: 0; font-size: 15px;
+                      border-left: 1px solid #d5dcc8; }}
+    .category-list li {{ margin-bottom: 10px; }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>{SITE_NAME}</h1>
+      <p class="subtitle">水辺、街の隙間。</p>
+    </header>
+    <figure class="hero-image"><img src="hero.jpg" alt="富津岬の風景"></figure>
+    <nav class="quick-nav" aria-label="ページ内案内">
+      <a href="#logs">記憶</a><a href="#about">このサイトについて</a>
+    </nav>
+    <main>
+      <section id="logs">
+        <div class="section-header"><h2>記憶</h2><a href="tags.html" class="tag-link">タグ索引 →</a></div>
+        <div class="controls">
+          <div class="filter-group" role="group" aria-label="区分で絞り込み">
+            <button type="button" class="filter-btn is-active" data-category="all">すべて</button>
+            <button type="button" class="filter-btn" data-category="zoshiki">雑識</button>
+            <button type="button" class="filter-btn" data-category="danpen">断片</button>
+            <button type="button" class="filter-btn" data-category="shisaku">試作</button>
+          </div>
+          <select id="sort-order" class="sort-select" aria-label="並び替え">
+            <option value="desc">新しい順</option><option value="asc">古い順</option>
+          </select>
+        </div>
+        <ul id="log-list" class="log-list">
+{chr(10).join(items)}
+        </ul>
+        <p id="empty-msg" class="empty-msg" hidden>該当する記録はまだありません。</p>
+      </section>
+      <section id="about">
+        <div class="section-header"><h2>このサイトについて</h2></div>
+        <p class="about-text">観察と実験の個人アーカイブ。水辺や街の隙間、自転車で巡った場所や、手元で試している小さな実験を、SNSとは切り離した静かな場所に置いています。</p>
+        <ul class="category-list">
+          <li><strong><ruby>雑識<rt>ぞうしき</rt></ruby></strong>：出かけた場所の観察や、調べたこと・考えたことをまとめた読み物。</li>
+          <li><strong>断片</strong>：写真を中心とした、風景の切り取りや短いメモ。</li>
+          <li><strong>試作</strong>：手を動かして試したことや、小さな実験の経過。</li>
+        </ul>
+      </section>
+    </main>
+    <footer>&copy; {YEAR} {SITE_NAME}</footer>
+  </div>
+  <script>
+    (() => {{
+      const buttons = Array.from(document.querySelectorAll('.filter-btn'));
+      const sortSelect = document.getElementById('sort-order');
+      const list = document.getElementById('log-list');
+      const emptyMsg = document.getElementById('empty-msg');
+      let currentCategory = 'all';
+      function updateList() {{
+        const items = Array.from(list.querySelectorAll('.log-item'));
+        const direction = sortSelect.value === 'asc' ? 1 : -1;
+        items.sort((a, b) => (a.dataset.date || '').localeCompare(b.dataset.date || '') * direction);
+        let visible = 0;
+        items.forEach((item) => {{
+          list.appendChild(item);
+          const match = currentCategory === 'all' || item.dataset.category === currentCategory;
+          item.classList.toggle('is-hidden', !match);
+          if (match) visible += 1;
+        }});
+        emptyMsg.hidden = visible > 0;
+      }}
+      buttons.forEach((btn) => btn.addEventListener('click', () => {{
+        currentCategory = btn.dataset.category;
+        buttons.forEach((b) => b.classList.toggle('is-active', b === btn));
+        updateList();
+      }}));
+      sortSelect.addEventListener('change', updateList);
+      updateList();
+    }})();
+  </script>
+</body>
+</html>
+"""
+
+
+def tags_page(articles):
+    by_tag = {}
+    for a in articles:
+        for t in a["tags"]:
+            by_tag.setdefault(t, []).append(a)
+    nav = "\n      ".join(
+        f'<a href="#{tag_slug(t)}">#{html.escape(t)}</a>' for t in sorted(by_tag)
+    )
+    sections = []
+    for t in sorted(by_tag):
+        lis = []
+        for a in by_tag[t]:
+            cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))[1]
+            lis.append(f"""          <li><span class="date">{fmt_date(a['date'])}</span>
+            <span>[{cat_html}] <a href="{a['stem']}.html">{html.escape(a['title'])}</a></span></li>""")
+        sections.append(f"""      <section id="{tag_slug(t)}">
+        <h2>#{html.escape(t)}</h2>
+        <ul class="tag-posts">
+{chr(10).join(lis)}
+        </ul>
+      </section>""")
+    return head(f"タグ索引 — {SITE_NAME}", f"{SITE_NAME}のタグ索引。", "tags.html") + f"""  <style>{CSS_COMMON}
+    header {{ margin-bottom: 48px; text-align: center; }}
+    .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }}
+    .site-title a {{ text-decoration: none; }}
+    .page-label {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
+    .tag-index {{ display: flex; flex-wrap: wrap; gap: 12px 18px; justify-content: center;
+                  margin-bottom: 56px; font-size: 14px; }}
+    .tag-index a {{ color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; }}
+    section {{ margin-bottom: 48px; scroll-margin-top: 32px; }}
+    h2 {{ font-size: 15px; font-weight: 400; letter-spacing: 0.1em;
+          border-bottom: 1px solid #e2e6da; padding-bottom: 6px; margin: 0 0 16px; }}
+    .tag-posts {{ list-style: none; padding: 0; margin: 0; font-size: 14px; }}
+    .tag-posts li {{ display: flex; gap: 16px; margin-bottom: 10px; }}
+    .date {{ color: #71805a; white-space: nowrap; font-size: 13px; }}
+    .tag-posts a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; }}
+    .back-link {{ margin-top: 56px; text-align: center; font-size: 14px; }}
+    .back-link a {{ color: #5f7040; text-decoration: none; }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="site-title"><a href="./">{SITE_NAME}</a></p>
+      <p class="page-label">タグ索引</p>
+    </header>
+    <nav class="tag-index" aria-label="タグ一覧">
+      {nav}
+    </nav>
+    <main>
+{chr(10).join(sections)}
+      <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
+    </main>
+    <footer>&copy; {YEAR} {SITE_NAME}</footer>
+  </div>
+</body>
+</html>
+"""
+
+
+def feed_xml(articles):
+    items = []
+    for a in articles:
+        d = datetime.fromisoformat(a["date"]).replace(tzinfo=timezone.utc)
+        desc = a["description"] or plain_excerpt(a["body"])
+        items.append(f"""    <item>
+      <title>{html.escape(a['title'])}</title>
+      <link>{SITE_URL}{a['stem']}.html</link>
+      <guid>{SITE_URL}{a['stem']}.html</guid>
+      <pubDate>{format_datetime(d)}</pubDate>
+      <description>{html.escape(desc)}</description>
+    </item>""")
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0">
+  <channel>
+    <title>{SITE_NAME}</title>
+    <link>{SITE_URL}</link>
+    <description>{html.escape(SITE_DESC)}</description>
+    <language>ja</language>
+{chr(10).join(items)}
+  </channel>
+</rss>
+"""
+
+
+def main():
+    articles = [parse_article(p) for p in sorted(ARTICLES_DIR.glob("*.md"))]
+    articles.sort(key=lambda a: a["date"], reverse=True)
+    for idx, a in enumerate(articles):
+        next_a = articles[idx - 1] if idx > 0 else None      # 新しい記事
+        prev_a = articles[idx + 1] if idx + 1 < len(articles) else None  # 古い記事
+        (ROOT / f"{a['stem']}.html").write_text(article_page(a, prev_a, next_a), encoding="utf-8")
+    (ROOT / "index.html").write_text(index_page(articles), encoding="utf-8")
+    (ROOT / "tags.html").write_text(tags_page(articles), encoding="utf-8")
+    (ROOT / "feed.xml").write_text(feed_xml(articles), encoding="utf-8")
+    print(f"生成完了: 記事{len(articles)}件 / index.html / tags.html / feed.xml")
+
+
+if __name__ == "__main__":
+    main()
