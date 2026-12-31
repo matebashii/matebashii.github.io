@@ -39,6 +39,7 @@ CSS_COMMON = """
       line-height: 2.0;
     }
     .container { width: 100%; max-width: 560px; }
+    .counter { text-align: center; margin-top: 48px; }
     footer { margin-top: 64px; text-align: center; font-size: 12px; color: #71805a; letter-spacing: 0.1em; }
     a { color: #556b2f; }
 """
@@ -326,6 +327,7 @@ def index_page(articles):
           <li><strong>試作</strong>：手を動かして試したことや、小さな実験の経過。</li>
         </ul>
       </section>
+      <p class="counter"><img alt="アクセス数" src="https://countmypage.com/pphlogger.php?id=matebashii&showme=y&st=img"></p>
     </main>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
