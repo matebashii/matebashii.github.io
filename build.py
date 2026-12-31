@@ -272,6 +272,10 @@ def index_page(articles):
         f'          <li><strong>{m[:4]}年{int(m[5:7])}月</strong>（{len(v)}件）：' +
         "、".join(f'<a href="{x["stem"]}.html">{html.escape(x["title"])}</a>' for x in v) + "</li>"
         for m, v in sorted(months.items(), reverse=True))
+    import urllib.parse
+    place_items = "\n".join(
+        f'          <li><a href="https://www.google.com/maps/search/?api=1&query={urllib.parse.quote(a["place"])}" target="_blank" rel="noopener">{html.escape(a["place"])}</a>（<a href="{a["stem"]}.html">{html.escape(a["title"])}</a>）</li>'
+        for a in articles if a.get("place") and "開設" not in a["place"])
     return head(SITE_NAME, SITE_DESC) + f"""  <style>{CSS_COMMON}
     header {{ margin-bottom: 36px; text-align: center; }}
     h1 {{ font-size: clamp(24px, 6vw, 32px); font-weight: 400; letter-spacing: 0.25em;
@@ -342,6 +346,13 @@ def index_page(articles):
         <div class="section-header"><h2>月ごとの記録</h2></div>
         <ul class="category-list">
 {archive_items}
+        </ul>
+      </section>
+      <section id="places">
+        <div class="section-header"><h2>今まで行った場所</h2></div>
+        <iframe title="今まで行った場所の地図" src="https://www.google.com/maps?q=%E6%9D%A5%E5%B3%B6%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B&output=embed" style="width:100%;height:320px;border:0;" loading="lazy"></iframe>
+        <ul class="category-list">
+{place_items}
         </ul>
       </section>
       <section id="about">
