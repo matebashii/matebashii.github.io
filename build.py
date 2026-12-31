@@ -301,7 +301,7 @@ def index_page(articles):
       </section>
       <section id="about">
         <div class="section-header"><h2>このサイトについて</h2></div>
-        <p class="about-text">観察と実験の個人アーカイブ。水辺や街の隙間、自転車で巡った場所や、手元で試している小さな実験を、SNSとは切り離した静かな場所に置いています。</p>
+        <p class="about-text">観察と実験の個人アーカイブ。</p>
         <ul class="category-list">
           <li><strong><ruby>雑識<rt>ぞうしき</rt></ruby></strong>：出かけた場所の観察や、調べたこと・考えたことをまとめた読み物。</li>
           <li><strong>断片</strong>：写真を中心とした、風景の切り取りや短いメモ。</li>
