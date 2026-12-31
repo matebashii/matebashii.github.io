@@ -172,10 +172,10 @@ def article_page(a, prev_a, next_a):
         ref = f"""
         <aside class="reference-box">
           <h2>参照・メモ</h2>
+          {f'<p class="reference-note">{html.escape(a["note"])}</p>' if a.get("note") else ''}
           <ul>
             {''.join(ref_items)}
           </ul>
-          {f'<p class="reference-note">{html.escape(a["note"])}</p>' if a.get("note") else ''}
         </aside>"""
     nav = []
     if prev_a:
@@ -203,7 +203,7 @@ def article_page(a, prev_a, next_a):
     .reference-box h2 {{ font-size: 13px; font-weight: 400; letter-spacing: 0.12em;
                          margin: 0 0 12px; color: #71805a; }}
     .reference-box ul {{ list-style: none; padding: 0; margin: 0; }}
-    .reference-note {{ font-size: 13px; color: #71805a; margin: 12px 0 0; }}
+    .reference-note {{ font-size: 13px; color: #71805a; margin: 0 0 12px; }}
     .reference-box li {{ margin-bottom: 6px; }}
     .reference-box a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; }}
     .prev-next {{ display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; font-size: 14px; }}
