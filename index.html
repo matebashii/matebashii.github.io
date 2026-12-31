@@ -143,13 +143,27 @@
       </section>
       <section id="places">
         <div class="section-header"><h2>今まで行った場所</h2></div>
-        <iframe title="今まで行った場所の地図" src="https://www.google.com/maps?q=%E6%9D%A5%E5%B3%B6%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B&output=embed" style="width:100%;height:320px;border:0;" loading="lazy"></iframe>
-        <ul class="category-list">
-          <li><a href="https://www.google.com/maps/search/?api=1&query=%E9%A6%96%E9%83%BD%E5%9C%8F%E5%A4%96%E9%83%AD%E6%94%BE%E6%B0%B4%E8%B7%AF" target="_blank" rel="noopener">首都圏外郭放水路</a>（<a href="2026-12-31-podcast.html">音声試作・第0回「地下神殿の柱は重しだった」</a>）</li>
-          <li><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%A5%E5%B3%B6%E6%B5%B7%E5%B3%A1%E5%A4%A7%E6%A9%8B" target="_blank" rel="noopener">来島海峡大橋</a>（<a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a>）</li>
-          <li><a href="https://www.google.com/maps/search/?api=1&query=%E6%9D%B1%E4%BA%AC%E3%83%89%E3%82%A4%E3%83%84%E6%9D%91" target="_blank" rel="noopener">東京ドイツ村</a>（<a href="2026-12-31-balloon.html">夕暮れの袖ケ浦、気球</a>）</li>
-          <li><a href="https://www.google.com/maps/search/?api=1&query=%E3%83%A9%E3%82%A6%E3%83%B3%E3%83%89%E3%83%AF%E3%83%B3%E6%AD%A6%E8%94%B5%E6%9D%91%E5%B1%B1%E5%BA%97" target="_blank" rel="noopener">ラウンドワン武蔵村山店</a>（<a href="2026-12-31.html">駅のない街の巨大な箱</a>）</li>
-        </ul>
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+        <div id="places-map" style="width:100%;height:360px;"></div>
+        <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+        <script>
+          const places = [
+            ["首都圏外郭放水路", 35.9997, 139.8131],
+            ["来島海峡大橋", 34.1219, 132.9847],
+            ["東京ドイツ村", 35.4178, 140.0228],
+            ["ラウンドワン武蔵村山店", 35.7469, 139.3889]
+          ];
+          const map = L.map('places-map');
+          L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+          }).addTo(map);
+          const bounds = [];
+          places.forEach(([name, lat, lng]) => {
+            L.marker([lat, lng]).addTo(map).bindPopup(name);
+            bounds.push([lat, lng]);
+          });
+          map.fitBounds(bounds, { padding: [30, 30] });
+        </script>
       </section>
       <section id="about">
         <div class="section-header"><h2>このサイトについて</h2></div>
