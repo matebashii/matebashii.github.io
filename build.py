@@ -242,7 +242,7 @@ def article_page(a, prev_a, next_a):
       </article>{nav_html}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
-    <p class="site-icon"><img src="icon-512.png" alt=""></p>
+    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
 </body>
@@ -369,7 +369,7 @@ def index_page(articles):
           }});
       </script>
     </main>
-    <p class="site-icon"><img src="icon-512.png" alt=""></p>
+    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
   <script>
@@ -459,7 +459,7 @@ def tags_page(articles):
 {chr(10).join(sections)}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
-    <p class="site-icon"><img src="icon-512.png" alt=""></p>
+    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
 </body>
