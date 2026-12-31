@@ -297,12 +297,12 @@ def index_page(articles):
     .sort-select {{ font-family: inherit; font-size: 13px; color: #71805a; background: none; border: 0;
                     border-bottom: 1px solid #d5dcc8; border-radius: 0; padding: 0 4px 1px 0; cursor: pointer; }}
     .log-list {{ list-style: none; padding: 0; margin: 0; }}
-    .log-item {{ display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 18px; font-size: 15px; align-items: center; }}
+    .log-item {{ display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 28px; padding-bottom: 20px; border-bottom: 1px solid #d5dcc8; font-size: 15px; align-items: center; }}
     .log-item.is-hidden {{ display: none; }}
     .date, .category-label {{ color: #71805a; font-size: 13px; white-space: nowrap; }}
     .log-item .thumb {{ flex-basis: 100%; border-bottom: 0; }}
     .log-item .thumb img {{ width: 85%; height: auto; display: block; }}
-    .log-title {{ flex-basis: 100%; font-size: 17px; }}
+    .log-title {{ flex-basis: 100%; font-size: 17px; border-bottom: 0 !important; }}
     .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
     .about-text {{ font-size: 15px; margin: 0 0 16px; }}
