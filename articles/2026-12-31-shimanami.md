@@ -1,5 +1,6 @@
 ---
 title: 来島海峡、冬のアスファルト
+order: 4
 date: 2026-12-31
 category: 断片
 tags: 水辺, 愛媛, 橋

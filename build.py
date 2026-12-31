@@ -88,6 +88,7 @@ def parse_article(path):
         "description": meta.get("description", ""),
         "place": meta.get("place", ""),
         "note": meta.get("note", ""),
+        "order": int(meta.get("order", "0") or 0),
         "body": body.strip(),
     }
 
@@ -248,7 +249,7 @@ def index_page(articles):
     items = []
     for a in articles:
         cat_key, cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))
-        items.append(f"""          <li class="log-item" data-category="{cat_key}" data-date="{a['date']}">
+        items.append(f"""          <li class="log-item" data-category="{cat_key}" data-date="{a['date']}" data-order="{a['order']}">
             <span class="date">{fmt_date(a['date'])}</span>
             <span class="category-label">[{cat_html}]</span>
             <a href="{a['stem']}.html">{html.escape(a['title'])}</a>
@@ -338,7 +339,7 @@ def index_page(articles):
       function updateList() {{
         const items = Array.from(list.querySelectorAll('.log-item'));
         const direction = sortSelect.value === 'asc' ? 1 : -1;
-        items.sort((a, b) => (a.dataset.date || '').localeCompare(b.dataset.date || '') * direction);
+        items.sort((a, b) => ((a.dataset.date || '').localeCompare(b.dataset.date || '') || ((+a.dataset.order || 0) - (+b.dataset.order || 0))) * direction);
         let visible = 0;
         items.forEach((item) => {{
           list.appendChild(item);
@@ -449,7 +450,7 @@ def feed_xml(articles):
 
 def main():
     articles = [parse_article(p) for p in sorted(ARTICLES_DIR.glob("*.md"))]
-    articles.sort(key=lambda a: a["date"], reverse=True)
+    articles.sort(key=lambda a: (a["date"], a["order"]), reverse=True)
     for idx, a in enumerate(articles):
         next_a = articles[idx - 1] if idx > 0 else None      # 新しい記事
         prev_a = articles[idx + 1] if idx + 1 < len(articles) else None  # 古い記事
