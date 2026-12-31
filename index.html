@@ -34,7 +34,8 @@
     }
     .container { width: 100%; max-width: 560px; }
     .counter { text-align: center; margin-top: 48px; }
-    .counter img { filter: sepia(1) saturate(2) hue-rotate(35deg) brightness(0.75); }
+    .counter .digits { display: inline-flex; gap: 3px; background: #556b2f; padding: 6px 8px; border-radius: 4px; }
+    .counter .digits span { background: #71805a; color: #fff; font-family: monospace; font-weight: 700; font-size: 16px; width: 16px; height: 20px; line-height: 20px; text-align: center; border-radius: 2px; }
     footer { margin-top: 64px; text-align: center; font-size: 12px; color: #71805a; letter-spacing: 0.1em; }
     a { color: #556b2f; }
 
@@ -128,7 +129,17 @@
           <li><strong>試作</strong>：手を動かして試したことや、小さな実験の経過。</li>
         </ul>
       </section>
-      <p class="counter"><img alt="アクセス数" src="https://countmypage.com/pphlogger.php?id=matebashii&showme=y&st=img"></p>
+      <p class="counter"><span class="digits" id="counter-digits"></span></p>
+      <script>
+        fetch('https://countmypage.com/pphlogger.php?id=matebashii&st=txt')
+          .then(r => r.text())
+          .then(t => {
+            const n = (t.match(/\d+/) || ['0'])[0].padStart(6, '0');
+            document.getElementById('counter-digits').innerHTML =
+              n.split('').map(d => '<span>' + d + '</span>').join('');
+          })
+          .catch(() => {});
+      </script>
     </main>
     <footer>&copy; 2026 トージ</footer>
   </div>
