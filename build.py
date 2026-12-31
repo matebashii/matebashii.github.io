@@ -293,7 +293,7 @@ def index_page(articles):
     .log-item.is-hidden {{ display: none; }}
     .date, .category-label {{ color: #71805a; font-size: 13px; white-space: nowrap; }}
     .log-item .thumb {{ flex-basis: 100%; border-bottom: 0; }}
-    .log-item .thumb img {{ width: 100%; max-width: 400px; height: auto; display: block; }}
+    .log-item .thumb img {{ width: 70%; height: auto; display: block; }}
     .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
     .about-text {{ font-size: 15px; margin: 0 0 16px; }}
