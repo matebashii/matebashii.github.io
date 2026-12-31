@@ -94,7 +94,12 @@ def parse_article(path):
 
 def inline(text):
     text = html.escape(text)
-    text = re.sub(r"!\[([^\]]*)\]\(([^)]+)\)", r'<img src="\2" alt="\1">', text)
+    def _img(m):
+        alt, src, cap = m.group(1), m.group(2), m.group(3)
+        if cap:
+            return f'<figure class="photo"><img src="{src}" alt="{alt}"><figcaption>{cap}</figcaption></figure>'
+        return f'<img src="{src}" alt="{alt}">'
+    text = re.sub(r'!\[([^\]]*)\]\(([^\s)]+)(?:\s+"([^"]*)")?\)', _img, text)
     text = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r'<a href="\2">\1</a>', text)
     text = re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", text)
     text = re.sub(r"\*([^*]+)\*", r"<em>\1</em>", text)
@@ -135,7 +140,11 @@ def md_to_html(md):
         while i < len(lines) and lines[i].strip() and not re.match(r"^(#{1,3}\s|[-*]\s|> )", lines[i]):
             buf.append(lines[i].strip())
             i += 1
-        out.append(f"<p>{inline(''.join(buf))}</p>")
+        joined = ''.join(buf)
+        if joined.strip().startswith("!["):
+            out.append(inline(joined.strip()))
+        else:
+            out.append(f"<p>{inline(joined)}</p>")
     return "\n        ".join(out)
 
 
@@ -196,6 +205,9 @@ def article_page(a, prev_a, next_a):
           margin: 0 0 36px; border-bottom: 1px solid #e2e6da; padding-bottom: 16px; }}
     article p {{ font-size: 15px; margin: 0 0 24px; }}
     article img {{ max-width: 100%; height: auto; }}
+    .photo {{ margin: 32px 0; }}
+    .photo img {{ display: block; width: 100%; }}
+    .photo figcaption {{ font-size: 13px; color: #71805a; margin-top: 8px; }}
     article blockquote {{ margin: 0 0 24px; padding-left: 1em; border-left: 1px solid #d5dcc8; color: #5f7040; }}
     .category-list {{ list-style: none; padding: 0 0 0 1em; margin: 0 0 24px; font-size: 15px;
                       border-left: 1px solid #d5dcc8; }}
