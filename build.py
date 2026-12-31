@@ -167,8 +167,6 @@ def article_page(a, prev_a, next_a):
         ref_items.append(f"<li>場所・対象：{html.escape(a['place'])}</li>")
     if tag_links:
         ref_items.append(f"<li>キーワード：{tag_links}</li>")
-    if a.get("note"):
-        ref_items.append(f"<li>{html.escape(a['note'])}</li>")
     ref = ""
     if ref_items:
         ref = f"""
@@ -177,6 +175,7 @@ def article_page(a, prev_a, next_a):
           <ul>
             {''.join(ref_items)}
           </ul>
+          {f'<p class="reference-note">{html.escape(a["note"])}</p>' if a.get("note") else ''}
         </aside>"""
     nav = []
     if prev_a:
@@ -204,6 +203,7 @@ def article_page(a, prev_a, next_a):
     .reference-box h2 {{ font-size: 13px; font-weight: 400; letter-spacing: 0.12em;
                          margin: 0 0 12px; color: #71805a; }}
     .reference-box ul {{ list-style: none; padding: 0; margin: 0; }}
+    .reference-note {{ font-size: 13px; color: #71805a; margin: 12px 0 0; }}
     .reference-box li {{ margin-bottom: 6px; }}
     .reference-box a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; }}
     .prev-next {{ display: flex; justify-content: space-between; gap: 16px; margin-top: 48px; font-size: 14px; }}
