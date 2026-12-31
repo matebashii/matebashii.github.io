@@ -85,6 +85,7 @@ def parse_article(path):
         "tags": tags,
         "description": meta.get("description", ""),
         "place": meta.get("place", ""),
+        "note": meta.get("note", ""),
         "body": body.strip(),
     }
 
@@ -166,6 +167,8 @@ def article_page(a, prev_a, next_a):
         ref_items.append(f"<li>場所・対象：{html.escape(a['place'])}</li>")
     if tag_links:
         ref_items.append(f"<li>キーワード：{tag_links}</li>")
+    if a.get("note"):
+        ref_items.append(f"<li>{html.escape(a['note'])}</li>")
     ref = ""
     if ref_items:
         ref = f"""
