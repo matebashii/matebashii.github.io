@@ -92,6 +92,7 @@ def parse_article(path):
         "place": meta.get("place", ""),
         "note": meta.get("note", ""),
         "order": int(meta.get("order", "0") or 0),
+        "thumb": (re.search(r"!\[[^\]]*\]\(([^\s)]+)", body).group(1) if re.search(r"!\[[^\]]*\]\(([^\s)]+)", body) else ""),
         "body": body.strip(),
     }
 
@@ -252,11 +253,19 @@ def index_page(articles):
     items = []
     for a in articles:
         cat_key, cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))
+        thumb = f'<a class="thumb" href="{a["stem"]}.html"><img src="{a["thumb"]}" alt=""></a>' if a["category"] == "断片" and a["thumb"] else ""
         items.append(f"""          <li class="log-item" data-category="{cat_key}" data-date="{a['date']}" data-order="{a['order']}">
             <span class="date">{fmt_date(a['date'])}</span>
             <span class="category-label">[{cat_html}]</span>
-            <a href="{a['stem']}.html">{html.escape(a['title'])}</a>
+            <a href="{a['stem']}.html">{html.escape(a['title'])}</a>{thumb}
           </li>""")
+    months = {}
+    for a in articles:
+        months.setdefault(a["date"][:7], []).append(a)
+    archive_items = "\n".join(
+        f'          <li><strong>{m[:4]}年{int(m[5:7])}月</strong>（{len(v)}件）：' +
+        "、".join(f'<a href="{x["stem"]}.html">{html.escape(x["title"])}</a>' for x in v) + "</li>"
+        for m, v in sorted(months.items(), reverse=True))
     return head(SITE_NAME, SITE_DESC) + f"""  <style>{CSS_COMMON}
     header {{ margin-bottom: 36px; text-align: center; }}
     h1 {{ font-size: clamp(24px, 6vw, 32px); font-weight: 400; letter-spacing: 0.25em;
@@ -283,6 +292,8 @@ def index_page(articles):
     .log-item {{ display: flex; gap: 14px; margin-bottom: 14px; font-size: 15px; align-items: baseline; }}
     .log-item.is-hidden {{ display: none; }}
     .date, .category-label {{ color: #71805a; font-size: 13px; white-space: nowrap; }}
+    .log-item .thumb {{ margin-left: auto; border-bottom: 0; }}
+    .log-item .thumb img {{ width: 72px; height: 54px; object-fit: cover; display: block; }}
     .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
     .about-text {{ font-size: 15px; margin: 0 0 16px; }}
@@ -319,6 +330,12 @@ def index_page(articles):
 {chr(10).join(items)}
         </ul>
         <p id="empty-msg" class="empty-msg" hidden>該当する記録はまだありません。</p>
+      </section>
+      <section id="archive">
+        <div class="section-header"><h2>月ごとの記録</h2></div>
+        <ul class="category-list">
+{archive_items}
+        </ul>
       </section>
       <section id="about">
         <div class="section-header"><h2>このサイトについて</h2></div>

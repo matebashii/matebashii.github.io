@@ -64,6 +64,8 @@
     .log-item { display: flex; gap: 14px; margin-bottom: 14px; font-size: 15px; align-items: baseline; }
     .log-item.is-hidden { display: none; }
     .date, .category-label { color: #71805a; font-size: 13px; white-space: nowrap; }
+    .log-item .thumb { margin-left: auto; border-bottom: 0; }
+    .log-item .thumb img { width: 72px; height: 54px; object-fit: cover; display: block; }
     .log-item a { text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }
     .empty-msg { color: #71805a; font-size: 14px; }
     .about-text { font-size: 15px; margin: 0 0 16px; }
@@ -100,12 +102,12 @@
           <li class="log-item" data-category="danpen" data-date="2026-12-31" data-order="4">
             <span class="date">2026.12.31</span>
             <span class="category-label">[断片]</span>
-            <a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a>
+            <a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a><a class="thumb" href="2026-12-31-shimanami.html"><img src="images/IMG_7802.jpg" alt=""></a>
           </li>
           <li class="log-item" data-category="danpen" data-date="2026-12-31" data-order="3">
             <span class="date">2026.12.31</span>
             <span class="category-label">[断片]</span>
-            <a href="2026-12-31-balloon.html">夕暮れの袖ケ浦、気球</a>
+            <a href="2026-12-31-balloon.html">夕暮れの袖ケ浦、気球</a><a class="thumb" href="2026-12-31-balloon.html"><img src="images/IMG_7937.jpg" alt=""></a>
           </li>
           <li class="log-item" data-category="zoshiki" data-date="2026-12-31" data-order="2">
             <span class="date">2026.12.31</span>
@@ -119,6 +121,12 @@
           </li>
         </ul>
         <p id="empty-msg" class="empty-msg" hidden>該当する記録はまだありません。</p>
+      </section>
+      <section id="archive">
+        <div class="section-header"><h2>月ごとの記録</h2></div>
+        <ul class="category-list">
+          <li><strong>2026年12月</strong>（4件）：<a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a>、<a href="2026-12-31-balloon.html">夕暮れの袖ケ浦、気球</a>、<a href="2026-12-31.html">駅のない街の巨大な箱</a>、<a href="2026-12-29.html">はじめの記憶</a></li>
+        </ul>
       </section>
       <section id="about">
         <div class="section-header"><h2>このサイトについて</h2></div>
