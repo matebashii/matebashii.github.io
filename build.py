@@ -26,6 +26,8 @@ CATEGORIES = {
 CSS_COMMON = """
     * { box-sizing: border-box; }
     .site-icon { margin: 48px 0 8px; text-align: center; }
+    .x-link { margin: 48px 0 0; text-align: center; }
+    .x-link + .site-icon { margin-top: 12px; }
     .site-icon img { width: 72px; height: 72px; }
     html { scroll-behavior: smooth; }
     html, body {
@@ -246,6 +248,7 @@ def article_page(a, prev_a, next_a):
       </article>{nav_html}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
+    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
     <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
@@ -395,6 +398,7 @@ def index_page(articles):
           }});
       </script>
     </main>
+    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
     <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
@@ -485,6 +489,7 @@ def tags_page(articles):
 {chr(10).join(sections)}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
+    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
     <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
