@@ -255,9 +255,10 @@ def index_page(articles):
         cat_key, cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))
         thumb = f'<a class="thumb" href="{a["stem"]}.html"><img src="{a["thumb"]}" alt=""></a>' if a["thumb"] else ""
         items.append(f"""          <li class="log-item" data-category="{cat_key}" data-date="{a['date']}" data-order="{a['order']}">
+            {thumb}
+            <a class="log-title" href="{a['stem']}.html">{html.escape(a['title'])}</a>
             <span class="date">{fmt_date(a['date'])}</span>
             <span class="category-label">[{cat_html}]</span>
-            <a href="{a['stem']}.html">{html.escape(a['title'])}</a>{thumb}
           </li>""")
     months = {}
     for a in articles:
@@ -293,7 +294,8 @@ def index_page(articles):
     .log-item.is-hidden {{ display: none; }}
     .date, .category-label {{ color: #71805a; font-size: 13px; white-space: nowrap; }}
     .log-item .thumb {{ flex-basis: 100%; border-bottom: 0; }}
-    .log-item .thumb img {{ width: 25%; height: auto; display: block; }}
+    .log-item .thumb img {{ width: 100%; height: auto; display: block; }}
+    .log-title {{ flex-basis: 100%; font-size: 17px; }}
     .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
     .about-text {{ font-size: 15px; margin: 0 0 16px; }}
