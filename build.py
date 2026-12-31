@@ -279,7 +279,7 @@ def index_page(articles):
     .subtitle {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
     .hero-image {{ margin: 0 0 16px; }}
     .hero-image img {{ display: block; width: 100%; height: auto; }}
-    .quick-nav {{ display: flex; justify-content: center; gap: 24px; font-size: 13px; margin: 0 0 56px; }}
+    .quick-nav {{ display: flex; justify-content: center; gap: 14px; font-size: 12px; margin: 0 0 56px; white-space: nowrap; }}
     .quick-nav a {{ color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     section {{ margin-bottom: 56px; }}
     .section-header {{ display: flex; justify-content: space-between; align-items: baseline;
