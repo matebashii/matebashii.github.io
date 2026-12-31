@@ -101,6 +101,8 @@ def parse_article(path):
 
 def inline(text):
     text = html.escape(text)
+    text = re.sub(r"\[audio\]\(([^)]+)\)",
+                  r'<audio controls preload="metadata" src="\1" style="width:100%;margin:24px 0;"></audio>', text)
     def _img(m):
         alt, src, cap = m.group(1), m.group(2), m.group(3)
         if cap:
