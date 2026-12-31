@@ -317,7 +317,7 @@ def index_page(articles):
     </header>
     <figure class="hero-image"><img src="hero.jpg" alt="富津岬の風景"></figure>
     <nav class="quick-nav" aria-label="ページ内案内">
-      <a href="#logs">記憶</a><a href="#about">このサイトについて</a><a href="#archive">月ごとの記録</a>
+      <a href="#logs">記憶</a><a href="#about">このサイトについて</a><a href="#archive">月ごとの記録</a><a href="#places">今まで行った場所</a>
     </nav>
     <main>
       <section id="logs">
