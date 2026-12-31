@@ -40,6 +40,7 @@ CSS_COMMON = """
     }
     .container { width: 100%; max-width: 560px; }
     .counter { text-align: center; margin-top: 48px; }
+    .counter img { filter: sepia(1) saturate(2) hue-rotate(35deg) brightness(0.75); }
     footer { margin-top: 64px; text-align: center; font-size: 12px; color: #71805a; letter-spacing: 0.1em; }
     a { color: #556b2f; }
 """
