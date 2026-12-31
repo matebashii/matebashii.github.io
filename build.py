@@ -297,7 +297,7 @@ def index_page(articles):
     .log-item.is-hidden {{ display: none; }}
     .date, .category-label {{ color: #71805a; font-size: 13px; white-space: nowrap; }}
     .log-item .thumb {{ flex-basis: 100%; border-bottom: 0; }}
-    .log-item .thumb img {{ width: 100%; height: auto; display: block; }}
+    .log-item .thumb img {{ width: 85%; height: auto; display: block; }}
     .log-title {{ flex-basis: 100%; font-size: 17px; }}
     .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
