@@ -253,7 +253,7 @@ def index_page(articles):
     items = []
     for a in articles:
         cat_key, cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))
-        thumb = f'<a class="thumb" href="{a["stem"]}.html"><img src="{a["thumb"]}" alt=""></a>' if a["category"] == "断片" and a["thumb"] else ""
+        thumb = f'<a class="thumb" href="{a["stem"]}.html"><img src="{a["thumb"]}" alt=""></a>' if a["thumb"] else ""
         items.append(f"""          <li class="log-item" data-category="{cat_key}" data-date="{a['date']}" data-order="{a['order']}">
             <span class="date">{fmt_date(a['date'])}</span>
             <span class="category-label">[{cat_html}]</span>
