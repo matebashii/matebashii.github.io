@@ -331,14 +331,20 @@ def index_page(articles):
       </section>
       <p class="counter"><span class="digits" id="counter-digits"></span></p>
       <script>
-        fetch('https://countmypage.com/pphlogger.php?id=matebashii&st=txt')
+        fetch('https://countmypage.com/pphlogger.php?id=matebashii&showme=y&st=img')
           .then(r => r.text())
           .then(t => {{
-            const n = (t.match(/\d+/) || ['0'])[0].padStart(6, '0');
+            const m = t.match(/Visits: (\d+)/);
+            const n = (m ? m[1] : '0').padStart(6, '0');
             document.getElementById('counter-digits').innerHTML =
               n.split('').map(d => '<span>' + d + '</span>').join('');
           }})
-          .catch(() => {{}});
+          .catch(() => {{
+            const img = new Image();
+            img.alt = 'アクセス数';
+            img.src = 'https://countmypage.com/pphlogger.php?id=matebashii&showme=y&st=img';
+            document.getElementById('counter-digits').replaceWith(img);
+          }});
       </script>
     </main>
     <footer>&copy; {YEAR} トージ</footer>
