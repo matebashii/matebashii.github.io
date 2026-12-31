@@ -242,6 +242,7 @@ def article_page(a, prev_a, next_a):
       </article>{nav_html}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
+    <p class="site-icon"><img src="icon-512.png" alt=""></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
 </body>
@@ -271,7 +272,7 @@ def index_page(articles):
     header {{ margin-bottom: 36px; text-align: center; }}
     h1 {{ font-size: clamp(24px, 6vw, 32px); font-weight: 400; letter-spacing: 0.25em;
           margin: 0 0 12px; padding-left: 0.25em; }}
-    .site-icon {{ margin: 0 0 12px; }}
+    .site-icon {{ margin: 48px 0 8px; text-align: center; }}
     .site-icon img {{ width: 72px; height: 72px; }}
     .subtitle {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
     .hero-image {{ margin: 0 0 16px; }}
@@ -309,7 +310,6 @@ def index_page(articles):
 <body>
   <div class="container">
     <header>
-      <p class="site-icon"><img src="icon-512.png" alt=""></p>
       <h1>{SITE_NAME}</h1>
       <p class="subtitle">水辺、街の隙間。</p>
     </header>
@@ -369,6 +369,7 @@ def index_page(articles):
           }});
       </script>
     </main>
+    <p class="site-icon"><img src="icon-512.png" alt=""></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
   <script>
@@ -458,6 +459,7 @@ def tags_page(articles):
 {chr(10).join(sections)}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
+    <p class="site-icon"><img src="icon-512.png" alt=""></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
 </body>
