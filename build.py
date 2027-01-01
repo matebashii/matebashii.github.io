@@ -260,7 +260,7 @@ def article_page(a, prev_a, next_a):
 
 
 def index_page(articles, movies=None, heroes=None):
-    current_hero = heroes[0] if heroes else {"file": "hero.jpg", "note": "富津岬の風景"}
+    current_hero = heroes[0] if heroes else {"file": "hero.jpg", "note": ""}
     recent_movies = []
     for entries in (movies or {}).values():
         recent_movies.extend(entries)
@@ -662,9 +662,12 @@ def heroes_page(heroes):
     for idx, e in enumerate(heroes):
         caption_parts = []
         if e["date"]:
-            caption_parts.append(fmt_date(e["date"]) + "から")
-        if idx == 0:
-            caption_parts.append("現在のトップ画像")
+            start = e["date"][:7].replace("-", ".")
+            if idx == 0:
+                caption_parts.append(f"{start} — 現在")
+            else:
+                end = heroes[idx - 1]["date"][:7].replace("-", ".")
+                caption_parts.append(f"{start} — {end}")
         if e["note"]:
             caption_parts.append(e["note"])
         caption = "　".join(caption_parts)
@@ -682,7 +685,6 @@ def heroes_page(heroes):
     .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }}
     .site-title a {{ text-decoration: none; }}
     .page-label {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
-    .intro {{ font-size: 15px; margin: 0 0 48px; }}
     .hero-archive-item {{ margin: 0 0 48px; }}
     .hero-archive-item img {{ display: block; width: 100%; height: auto; }}
     .hero-archive-item figcaption {{ font-size: 13px; color: #71805a; margin-top: 8px; }}
@@ -698,7 +700,6 @@ def heroes_page(heroes):
       <p class="page-label">これまでのトップ画像</p>
     </header>
     <main>
-      <p class="intro">トップページに置いてきた画像の記録。</p>
 {body}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
