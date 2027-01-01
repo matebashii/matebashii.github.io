@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """マテ葉椎 ビルドスクリプト。
 
-articles/*.md と movies.md を読み、記事HTML・index.html・tags.html・
-movies.html・feed.xml を生成する。
+articles/*.md と movies.md・heroes.md を読み、記事HTML・index.html・
+tags.html・movies.html・heroes.html・feed.xml を生成する。
 使い方: python3 build.py
 """
 import html
@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 ARTICLES_DIR = ROOT / "articles"
 MOVIES_FILE = ROOT / "movies.md"
+HEROES_FILE = ROOT / "heroes.md"
 SITE_NAME = "マテ葉椎"
 SITE_DESC = "水辺や街の隙間、自転車で巡った場所や、手元で試している小さな実験の個人アーカイブ。"
 SITE_URL = "https://matebashii.github.io/"
@@ -258,7 +259,8 @@ def article_page(a, prev_a, next_a):
 """
 
 
-def index_page(articles, movies=None):
+def index_page(articles, movies=None, heroes=None):
+    current_hero = heroes[0] if heroes else {"file": "hero.jpg", "note": "富津岬の風景"}
     recent_movies = []
     for entries in (movies or {}).values():
         recent_movies.extend(entries)
@@ -300,6 +302,7 @@ def index_page(articles, movies=None):
           margin: 0 0 12px; padding-left: 0.25em; }}
     .subtitle {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
     .hero-image {{ margin: 0 0 16px; }}
+    .hero-image a {{ display: block; }}
     .hero-image img {{ display: block; width: 100%; height: auto; }}
     .quick-nav {{ display: flex; justify-content: center; gap: 10px; font-size: 11px; margin: 0 0 56px; white-space: nowrap; }}
     .quick-nav a {{ color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
@@ -340,7 +343,7 @@ def index_page(articles, movies=None):
       <h1>{SITE_NAME}</h1>
       <p class="subtitle">水辺、街の隙間。</p>
     </header>
-    <figure class="hero-image"><img src="hero.jpg" alt="富津岬の風景"></figure>
+    <figure class="hero-image"><a href="heroes.html" aria-label="これまでのトップ画像を見る"><img src="{html.escape(current_hero['file'], quote=True)}" alt="{html.escape(current_hero['note'] or 'トップ画像', quote=True)}"></a></figure>
     <nav class="quick-nav" aria-label="ページ内案内">
       <a href="#logs">記憶</a><a href="#recent-movies">映画</a><a href="#archive">月ごとの記録</a><a href="#places">今まで行った場所</a><a href="#about">このサイトについて</a>
     </nav>
@@ -631,6 +634,83 @@ def movies_page(by_year):
 """
 
 
+def parse_heroes(path):
+    """heroes.md を読む。形式:
+    - 置いた日(YYYY-MM-DD) | 画像ファイル名 | 一言(省略可)
+    新しい順に並べ、一番新しいものが現在のトップ画像になる。"""
+    heroes = []
+    if not path.exists():
+        return heroes
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"^[-*]\s+(.*)", raw.strip())
+        if not m:
+            continue
+        parts = [p.strip() for p in m.group(1).split("|")]
+        date_str = ""
+        if parts and re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[0]):
+            date_str = parts.pop(0)
+        if not parts or not parts[0]:
+            continue
+        heroes.append({"date": date_str, "file": parts[0],
+                       "note": " | ".join(parts[1:])})
+    heroes.sort(key=lambda e: e["date"], reverse=True)
+    return heroes
+
+
+def heroes_page(heroes):
+    figures = []
+    for idx, e in enumerate(heroes):
+        caption_parts = []
+        if e["date"]:
+            caption_parts.append(fmt_date(e["date"]) + "から")
+        if idx == 0:
+            caption_parts.append("現在のトップ画像")
+        if e["note"]:
+            caption_parts.append(e["note"])
+        caption = "　".join(caption_parts)
+        caption_html = (f'\n          <figcaption>{html.escape(caption)}</figcaption>'
+                        if caption else "")
+        figures.append(f"""        <figure class="hero-archive-item">
+          <img src="{html.escape(e['file'], quote=True)}" alt="{html.escape(e['note'] or 'トップ画像', quote=True)}">{caption_html}
+        </figure>""")
+    body = "\n".join(figures) if figures else \
+        '      <p class="empty-msg">まだ記録はありません。</p>'
+    return head(f"これまでのトップ画像 — {SITE_NAME}",
+                f"{SITE_NAME}のトップページに置いてきた画像の記録。",
+                "heroes.html") + f"""  <style>{CSS_COMMON}
+    header {{ margin-bottom: 48px; text-align: center; }}
+    .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }}
+    .site-title a {{ text-decoration: none; }}
+    .page-label {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
+    .intro {{ font-size: 15px; margin: 0 0 48px; }}
+    .hero-archive-item {{ margin: 0 0 48px; }}
+    .hero-archive-item img {{ display: block; width: 100%; height: auto; }}
+    .hero-archive-item figcaption {{ font-size: 13px; color: #71805a; margin-top: 8px; }}
+    .empty-msg {{ color: #71805a; font-size: 14px; }}
+    .back-link {{ margin-top: 56px; text-align: center; font-size: 14px; }}
+    .back-link a {{ color: #5f7040; text-decoration: none; }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="site-title"><a href="./">{SITE_NAME}</a></p>
+      <p class="page-label">これまでのトップ画像</p>
+    </header>
+    <main>
+      <p class="intro">トップページに置いてきた画像の記録。</p>
+{body}
+      <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
+    </main>
+    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
+    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
+    <footer>&copy; {YEAR} トージ</footer>
+  </div>
+</body>
+</html>
+"""
+
+
 def feed_xml(articles):
     items = []
     for a in articles:
@@ -664,13 +744,16 @@ def main():
         prev_a = articles[idx + 1] if idx + 1 < len(articles) else None  # 古い記事
         (ROOT / f"{a['stem']}.html").write_text(article_page(a, prev_a, next_a), encoding="utf-8")
     movies = parse_movies(MOVIES_FILE)
-    (ROOT / "index.html").write_text(index_page(articles, movies), encoding="utf-8")
+    heroes = parse_heroes(HEROES_FILE)
+    (ROOT / "index.html").write_text(index_page(articles, movies, heroes), encoding="utf-8")
     (ROOT / "tags.html").write_text(tags_page(articles), encoding="utf-8")
     (ROOT / "movies.html").write_text(movies_page(movies), encoding="utf-8")
+    (ROOT / "heroes.html").write_text(heroes_page(heroes), encoding="utf-8")
     (ROOT / "feed.xml").write_text(feed_xml(articles), encoding="utf-8")
     movie_count = sum(len(v) for v in movies.values())
     print(f"生成完了: 記事{len(articles)}件 / 映画{movie_count}本 / "
-          "index.html / tags.html / movies.html / feed.xml")
+          f"トップ画像{len(heroes)}枚 / "
+          "index.html / tags.html / movies.html / heroes.html / feed.xml")
 
 
 if __name__ == "__main__":
