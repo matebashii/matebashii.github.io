@@ -258,7 +258,25 @@ def article_page(a, prev_a, next_a):
 """
 
 
-def index_page(articles):
+def index_page(articles, movies=None):
+    recent_movies = []
+    for entries in (movies or {}).values():
+        recent_movies.extend(entries)
+    recent_movies.sort(key=lambda e: e["date"], reverse=True)
+    recent_movies = recent_movies[:5]
+    recent_movie_items = "\n".join(
+        f'          <li><span class="date">{fmt_date(e["date"]) if e["date"] else "—"}</span>'
+        f'<span>{html.escape(e["title"])}</span></li>'
+        for e in recent_movies)
+    recent_movies_section = ""
+    if recent_movies:
+        recent_movies_section = f"""      <section id="recent-movies">
+        <div class="section-header"><h2>最近見た映画</h2><a href="movies.html" class="tag-link">映画の記録 →</a></div>
+        <ul class="recent-movie-list">
+{recent_movie_items}
+        </ul>
+      </section>
+"""
     items = []
     for a in articles:
         cat_key, cat_html = CATEGORIES.get(a["category"], ("zoshiki", a["category"]))
@@ -307,6 +325,9 @@ def index_page(articles):
     .log-title {{ flex-basis: 100%; font-size: 17px; border-bottom: 0 !important; }}
     .log-item a {{ text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
+    .recent-movie-list {{ list-style: none; padding: 0; margin: 0; font-size: 15px; }}
+    .recent-movie-list li {{ display: flex; gap: 16px; margin-bottom: 10px; }}
+    .recent-movie-list .date {{ flex: 0 0 76px; padding-top: 2px; }}
     .about-text {{ font-size: 15px; margin: 0 0 16px; }}
     .category-list {{ list-style: none; padding: 0 0 0 1em; margin: 0; font-size: 15px;
                       border-left: 1px solid #d5dcc8; }}
@@ -342,7 +363,7 @@ def index_page(articles):
         </ul>
         <p id="empty-msg" class="empty-msg" hidden>該当する記録はまだありません。</p>
       </section>
-      <section id="archive">
+{recent_movies_section}      <section id="archive">
         <div class="section-header"><h2>月ごとの記録</h2></div>
         <ul class="category-list">
 {archive_items}
@@ -628,9 +649,9 @@ def main():
         next_a = articles[idx - 1] if idx > 0 else None      # 新しい記事
         prev_a = articles[idx + 1] if idx + 1 < len(articles) else None  # 古い記事
         (ROOT / f"{a['stem']}.html").write_text(article_page(a, prev_a, next_a), encoding="utf-8")
-    (ROOT / "index.html").write_text(index_page(articles), encoding="utf-8")
-    (ROOT / "tags.html").write_text(tags_page(articles), encoding="utf-8")
     movies = parse_movies(MOVIES_FILE)
+    (ROOT / "index.html").write_text(index_page(articles, movies), encoding="utf-8")
+    (ROOT / "tags.html").write_text(tags_page(articles), encoding="utf-8")
     (ROOT / "movies.html").write_text(movies_page(movies), encoding="utf-8")
     (ROOT / "feed.xml").write_text(feed_xml(articles), encoding="utf-8")
     movie_count = sum(len(v) for v in movies.values())
