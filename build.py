@@ -587,6 +587,7 @@ def movies_page(by_year):
     return head(f"映画の記録 — {SITE_NAME}",
                 f"{SITE_NAME}の映画の記録。見た映画と、その作品についての記録。",
                 "movies.html") + f"""  <style>{CSS_COMMON}
+    html, body {{ background-color: #d8cfc4; }}
     header {{ margin-bottom: 48px; text-align: center; }}
     .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }}
     .site-title a {{ text-decoration: none; }}
