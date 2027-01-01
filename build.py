@@ -622,7 +622,7 @@ def movies_page(by_year):
 {body}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
-    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
+    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-greige.png" alt=""></a></p>
     <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
     <footer>&copy; {YEAR} トージ</footer>
   </div>
