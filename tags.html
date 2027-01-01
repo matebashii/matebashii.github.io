@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1a1a18">
   <title>タグ索引 — マテ葉椎</title>
   <meta name="description" content="マテ葉椎のタグ索引。">
   <meta property="og:title" content="タグ索引 — マテ葉椎">
@@ -18,6 +21,42 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;500&display=swap" rel="stylesheet">
   <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --bg-movies: #d8cfc4;
+      --ink: #556b2f;
+      --ink-2: #5f7040;
+      --muted: #71805a;
+      --line: #e2e6da;
+      --line-2: #d5dcc8;
+      --counter-bg: #556b2f;
+      --counter-digit: #71805a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #1a1a18;
+        --bg-movies: #211e19;
+        --ink: #b7c69c;
+        --ink-2: #a9bc8f;
+        --muted: #93a37e;
+        --line: #33382d;
+        --line-2: #3d4436;
+        --counter-bg: #3a4729;
+        --counter-digit: #556b2f;
+      }
+      /* 白背景の木のアイコンを墨色の背景になじませる */
+      .site-icon img { filter: invert(0.9) hue-rotate(180deg); }
+      /* 地図も暗くする */
+      #places-map { background: var(--bg); }
+      #places-map .leaflet-tile-pane { filter: invert(0.9) hue-rotate(180deg) brightness(0.9) contrast(0.9); }
+      #places-map .leaflet-bar a { background: #26261f; color: var(--ink); border-color: var(--line-2); }
+      #places-map .leaflet-bar a:hover { background: #2e2e26; }
+      #places-map .leaflet-control-attribution { background: rgba(26, 26, 24, 0.8); color: var(--muted); }
+      #places-map .leaflet-control-attribution a { color: var(--ink-2); }
+      #places-map .leaflet-popup-content-wrapper,
+      #places-map .leaflet-popup-tip { background: #26261f; color: var(--ink); }
+    }
     * { box-sizing: border-box; }
     .site-icon { margin: 48px 0 8px; text-align: center; }
     .x-link { margin: 0 0 8px; text-align: center; }
@@ -25,7 +64,7 @@
     html { scroll-behavior: smooth; }
     html, body {
       margin: 0; padding: 0; min-height: 100dvh;
-      background-color: #ffffff; color: #556b2f;
+      background-color: var(--bg); color: var(--ink);
       font-family: "Shippori Mincho", "Hiragino Mincho ProN", serif;
       -webkit-text-size-adjust: 100%;
     }
@@ -37,27 +76,27 @@
     }
     .container { width: 100%; max-width: 560px; }
     .counter { text-align: center; margin-top: 48px; }
-    .counter .digits { display: inline-flex; gap: 3px; background: #556b2f; padding: 6px 8px; border-radius: 4px; }
-    .counter .digits span { background: #71805a; color: #fff; font-family: monospace; font-weight: 700; font-size: 16px; width: 16px; height: 20px; line-height: 20px; text-align: center; border-radius: 2px; }
-    footer { margin-top: 64px; text-align: center; font-size: 12px; color: #71805a; letter-spacing: 0.1em; }
-    a { color: #556b2f; }
+    .counter .digits { display: inline-flex; gap: 3px; background: var(--counter-bg); padding: 6px 8px; border-radius: 4px; }
+    .counter .digits span { background: var(--counter-digit); color: #fff; font-family: monospace; font-weight: 700; font-size: 16px; width: 16px; height: 20px; line-height: 20px; text-align: center; border-radius: 2px; }
+    footer { margin-top: 64px; text-align: center; font-size: 12px; color: var(--muted); letter-spacing: 0.1em; }
+    a { color: var(--ink); }
 
     header { margin-bottom: 48px; text-align: center; }
     .site-title { font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }
     .site-title a { text-decoration: none; }
-    .page-label { font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }
+    .page-label { font-size: 13px; color: var(--muted); letter-spacing: 0.15em; margin: 0; }
     .tag-index { display: flex; flex-wrap: wrap; gap: 12px 18px; justify-content: center;
                   margin-bottom: 56px; font-size: 14px; }
-    .tag-index a { color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; }
+    .tag-index a { color: var(--ink-2); text-decoration: none; border-bottom: 1px solid var(--line-2); }
     section { margin-bottom: 48px; scroll-margin-top: 32px; }
     h2 { font-size: 15px; font-weight: 400; letter-spacing: 0.1em;
-          border-bottom: 1px solid #e2e6da; padding-bottom: 6px; margin: 0 0 16px; }
+          border-bottom: 1px solid var(--line); padding-bottom: 6px; margin: 0 0 16px; }
     .tag-posts { list-style: none; padding: 0; margin: 0; font-size: 14px; }
     .tag-posts li { display: flex; gap: 16px; margin-bottom: 10px; }
-    .date { color: #71805a; white-space: nowrap; font-size: 13px; }
-    .tag-posts a { text-decoration: none; border-bottom: 1px solid #d5dcc8; }
+    .date { color: var(--muted); white-space: nowrap; font-size: 13px; }
+    .tag-posts a { text-decoration: none; border-bottom: 1px solid var(--line-2); }
     .back-link { margin-top: 56px; text-align: center; font-size: 14px; }
-    .back-link a { color: #5f7040; text-decoration: none; }
+    .back-link a { color: var(--ink-2); text-decoration: none; }
   </style>
 </head>
 <body>
@@ -68,20 +107,20 @@
     </header>
     <nav class="tag-index" aria-label="タグ一覧">
       <a href="#archive">#アーカイブ</a>
-      <a href="#tag-99279">#ゲーム</a>
-      <a href="#tag-74328">#ポッドキャスト</a>
-      <a href="#tag-72648">#人工と自然</a>
-      <a href="#tag-76899">#冬</a>
-      <a href="#tag-32846">#夕暮れ</a>
-      <a href="#tag-9253">#愛媛</a>
-      <a href="#tag-52445">#橋</a>
-      <a href="#tag-5680">#武蔵村山</a>
-      <a href="#tag-17961">#水辺</a>
-      <a href="#tag-56282">#袖ケ浦</a>
-      <a href="#tag-93717">#道</a>
-      <a href="#tag-75454">#郊外</a>
+      <a href="#tag-68561">#ゲーム</a>
+      <a href="#tag-79208">#ポッドキャスト</a>
+      <a href="#tag-79003">#人工と自然</a>
+      <a href="#tag-5181">#冬</a>
+      <a href="#tag-1025">#夕暮れ</a>
+      <a href="#tag-71829">#愛媛</a>
+      <a href="#tag-53976">#橋</a>
+      <a href="#tag-15070">#武蔵村山</a>
+      <a href="#tag-76697">#水辺</a>
+      <a href="#tag-90048">#袖ケ浦</a>
+      <a href="#tag-5894">#道</a>
+      <a href="#tag-29237">#郊外</a>
       <a href="#opening">#開設</a>
-      <a href="#tag-21124">#首都圏外郭放水路</a>
+      <a href="#tag-55458">#首都圏外郭放水路</a>
     </nav>
     <main>
       <section id="archive">
@@ -91,70 +130,70 @@
             <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-29.html">はじめの記憶</a></span></li>
         </ul>
       </section>
-      <section id="tag-99279">
+      <section id="tag-68561">
         <h2>#ゲーム</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-31.html">駅のない街の巨大な箱</a></span></li>
         </ul>
       </section>
-      <section id="tag-74328">
+      <section id="tag-79208">
         <h2>#ポッドキャスト</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[試作] <a href="2026-12-31-podcast.html">ポッドキャスト・第0回「地下神殿の柱は重しだった」</a></span></li>
         </ul>
       </section>
-      <section id="tag-72648">
+      <section id="tag-79003">
         <h2>#人工と自然</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[試作] <a href="2026-12-31-podcast.html">ポッドキャスト・第0回「地下神殿の柱は重しだった」</a></span></li>
         </ul>
       </section>
-      <section id="tag-76899">
+      <section id="tag-5181">
         <h2>#冬</h2>
         <ul class="tag-posts">
           <li><span class="date">2027.01.01</span>
             <span>[断片] <a href="2027-01-01-karekusa.html">枯れ草の向こう</a></span></li>
         </ul>
       </section>
-      <section id="tag-32846">
+      <section id="tag-1025">
         <h2>#夕暮れ</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[断片] <a href="2026-12-31-balloon.html">夕暮れの袖ケ浦、気球</a></span></li>
         </ul>
       </section>
-      <section id="tag-9253">
+      <section id="tag-71829">
         <h2>#愛媛</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[断片] <a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a></span></li>
         </ul>
       </section>
-      <section id="tag-52445">
+      <section id="tag-53976">
         <h2>#橋</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[断片] <a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a></span></li>
         </ul>
       </section>
-      <section id="tag-5680">
+      <section id="tag-15070">
         <h2>#武蔵村山</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-31.html">駅のない街の巨大な箱</a></span></li>
         </ul>
       </section>
-      <section id="tag-17961">
+      <section id="tag-76697">
         <h2>#水辺</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
             <span>[断片] <a href="2026-12-31-shimanami.html">来島海峡、冬のアスファルト</a></span></li>
         </ul>
       </section>
-      <section id="tag-56282">
+      <section id="tag-90048">
         <h2>#袖ケ浦</h2>
         <ul class="tag-posts">
           <li><span class="date">2027.01.01</span>
@@ -163,14 +202,14 @@
             <span>[断片] <a href="2026-12-31-balloon.html">夕暮れの袖ケ浦、気球</a></span></li>
         </ul>
       </section>
-      <section id="tag-93717">
+      <section id="tag-5894">
         <h2>#道</h2>
         <ul class="tag-posts">
           <li><span class="date">2027.01.01</span>
             <span>[断片] <a href="2027-01-01-karekusa.html">枯れ草の向こう</a></span></li>
         </ul>
       </section>
-      <section id="tag-75454">
+      <section id="tag-29237">
         <h2>#郊外</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
@@ -184,7 +223,7 @@
             <span>[<ruby>雑識<rt>ぞうしき</rt></ruby>] <a href="2026-12-29.html">はじめの記憶</a></span></li>
         </ul>
       </section>
-      <section id="tag-21124">
+      <section id="tag-55458">
         <h2>#首都圏外郭放水路</h2>
         <ul class="tag-posts">
           <li><span class="date">2026.12.31</span>
@@ -194,7 +233,7 @@
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
     <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
-    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
+    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
     <footer>&copy; 2026-2027 トージ</footer>
   </div>
 </body>
