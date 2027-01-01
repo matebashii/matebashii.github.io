@@ -355,7 +355,7 @@ def index_page(articles):
           const places = [
             ["来島海峡大橋", 34.1219, 132.9847],
             ["東京ドイツ村", 35.4178, 140.0228],
-            ["ラウンドワン武蔵村山店", 35.7469, 139.3889]
+            ["ラウンドワンスタジアム武蔵村山店", 35.7469, 139.3889]
           ];
           const map = L.map('places-map');
           L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png', {{
