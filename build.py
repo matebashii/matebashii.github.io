@@ -405,6 +405,7 @@ def index_page(articles, movies=None, heroes=None):
           <li><strong>映画</strong>：見た映画の記録と、あらすじや見どころ。</li>
         </ul>
         <p class="about-text" style="font-size:13px; margin-top:24px;">マテ葉椎：マテリアル（素材）の葉を、一枚ずつ綴じていく木のこと。もともとは千葉のあたりに多い常緑樹の名前から。</p>
+        <p class="about-text" style="font-size:13px; margin-top:24px;">掲載している文章・写真・音声の無断転載はご遠慮ください。<br>（リンクや引用は、出典を明記のうえご自由にどうぞ。）</p>
       </section>
       <p class="counter"><span class="digits" id="counter-digits"></span></p>
       <script>
