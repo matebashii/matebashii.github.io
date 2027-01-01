@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """マテ葉椎 ビルドスクリプト。
 
-articles/*.md を読み、記事HTML・index.html・tags.html・feed.xml を生成する。
+articles/*.md と movies.md を読み、記事HTML・index.html・tags.html・
+movies.html・feed.xml を生成する。
 使い方: python3 build.py
 """
 import html
@@ -12,6 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 ARTICLES_DIR = ROOT / "articles"
+MOVIES_FILE = ROOT / "movies.md"
 SITE_NAME = "マテ葉椎"
 SITE_DESC = "水辺や街の隙間、自転車で巡った場所や、手元で試している小さな実験の個人アーカイブ。"
 SITE_URL = "https://matebashii.github.io/"
@@ -281,7 +283,7 @@ def index_page(articles):
     .subtitle {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
     .hero-image {{ margin: 0 0 16px; }}
     .hero-image img {{ display: block; width: 100%; height: auto; }}
-    .quick-nav {{ display: flex; justify-content: center; gap: 14px; font-size: 12px; margin: 0 0 56px; white-space: nowrap; }}
+    .quick-nav {{ display: flex; justify-content: center; gap: 10px; font-size: 11px; margin: 0 0 56px; white-space: nowrap; }}
     .quick-nav a {{ color: #5f7040; text-decoration: none; border-bottom: 1px solid #d5dcc8; padding-bottom: 1px; }}
     section {{ margin-bottom: 56px; }}
     .section-header {{ display: flex; justify-content: space-between; align-items: baseline;
@@ -319,7 +321,7 @@ def index_page(articles):
     </header>
     <figure class="hero-image"><img src="hero.jpg" alt="富津岬の風景"></figure>
     <nav class="quick-nav" aria-label="ページ内案内">
-      <a href="#logs">記憶</a><a href="#about">このサイトについて</a><a href="#archive">月ごとの記録</a><a href="#places">今まで行った場所</a>
+      <a href="#logs">記憶</a><a href="#about">このサイトについて</a><a href="#archive">月ごとの記録</a><a href="#places">今まで行った場所</a><a href="movies.html">映画</a>
     </nav>
     <main>
       <section id="logs">
@@ -496,6 +498,104 @@ def tags_page(articles):
 """
 
 
+def parse_movies(path):
+    """movies.md を読む。形式: ## 年 の見出しの下に
+    - 見た日(YYYY-MM-DD、省略可) | タイトル | 一言感想(省略可)"""
+    by_year = {}
+    if not path.exists():
+        return by_year
+    year = None
+    for line in path.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        m = re.match(r"^##\s*(\d{4})", line)
+        if m:
+            year = m.group(1)
+            continue
+        m = re.match(r"^[-*]\s+(.*)", line)
+        if not m:
+            continue
+        parts = [p.strip() for p in m.group(1).split("|")]
+        date_str = ""
+        if parts and re.fullmatch(r"\d{4}-\d{2}-\d{2}", parts[0]):
+            date_str = parts.pop(0)
+        if not parts or not parts[0]:
+            continue
+        title = parts[0]
+        note = " | ".join(parts[1:])
+        y = date_str[:4] if date_str else year
+        if not y:
+            continue
+        by_year.setdefault(y, []).append(
+            {"date": date_str, "title": title, "note": note})
+    for entries in by_year.values():
+        entries.sort(key=lambda e: e["date"], reverse=True)
+    return by_year
+
+
+def movies_page(by_year):
+    sections = []
+    for y in sorted(by_year, reverse=True):
+        entries = by_year[y]
+        lis = []
+        for e in entries:
+            date_html = fmt_date(e["date"]) if e["date"] else "—"
+            note_html = (f'\n            <span class="movie-note">{html.escape(e["note"])}</span>'
+                         if e["note"] else "")
+            lis.append(f"""          <li><span class="date">{date_html}</span>
+            <span class="movie-title">{html.escape(e['title'])}</span>{note_html}</li>""")
+        sections.append(f"""      <section id="movies-{y}">
+        <h2>{y}年（{len(entries)}本）</h2>
+        <ul class="movie-list">
+{chr(10).join(lis)}
+        </ul>
+      </section>""")
+    body = "\n".join(sections) if sections else \
+        '      <p class="empty-msg">まだ記録はありません。</p>'
+    return head(f"映画の記録 — {SITE_NAME}",
+                f"{SITE_NAME}の映画の記録。見た映画と、一言だけの記録。",
+                "movies.html") + f"""  <style>{CSS_COMMON}
+    header {{ margin-bottom: 48px; text-align: center; }}
+    .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }}
+    .site-title a {{ text-decoration: none; }}
+    .page-label {{ font-size: 13px; color: #71805a; letter-spacing: 0.15em; margin: 0; }}
+    .intro {{ font-size: 15px; margin: 0 0 48px; }}
+    section {{ margin-bottom: 48px; scroll-margin-top: 32px; }}
+    h2 {{ font-size: 15px; font-weight: 400; letter-spacing: 0.1em;
+          border-bottom: 1px solid #e2e6da; padding-bottom: 6px; margin: 0 0 16px; }}
+    .movie-list {{ list-style: none; padding: 0; margin: 0; font-size: 15px; }}
+    .movie-list li {{ display: flex; flex-wrap: wrap; gap: 2px 16px; margin-bottom: 18px; }}
+    .movie-list .date {{ color: #71805a; white-space: nowrap; font-size: 13px;
+                          flex: 0 0 76px; padding-top: 3px; }}
+    .movie-title {{ flex: 1 1 200px; }}
+    .movie-note {{ flex: 1 1 100%; margin-left: 92px; font-size: 13px; color: #5f7040; }}
+    @media (max-width: 420px) {{
+      .movie-note {{ margin-left: 0; }}
+    }}
+    .empty-msg {{ color: #71805a; font-size: 14px; }}
+    .back-link {{ margin-top: 56px; text-align: center; font-size: 14px; }}
+    .back-link a {{ color: #5f7040; text-decoration: none; }}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <p class="site-title"><a href="./">{SITE_NAME}</a></p>
+      <p class="page-label">映画の記録</p>
+    </header>
+    <main>
+      <p class="intro">見た映画と、一言だけの記録。</p>
+{body}
+      <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
+    </main>
+    <p class="site-icon"><a href="#" aria-label="一番上へ戻る"><img src="icon-512.png" alt=""></a></p>
+    <p class="x-link"><a href="https://x.com/matebashii_toji" target="_blank" rel="noopener" aria-label="X（旧Twitter）"><svg viewBox="0 0 24 24" width="20" height="20" fill="#556b2f" aria-hidden="true"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a></p>
+    <footer>&copy; {YEAR} トージ</footer>
+  </div>
+</body>
+</html>
+"""
+
+
 def feed_xml(articles):
     items = []
     for a in articles:
@@ -530,8 +630,12 @@ def main():
         (ROOT / f"{a['stem']}.html").write_text(article_page(a, prev_a, next_a), encoding="utf-8")
     (ROOT / "index.html").write_text(index_page(articles), encoding="utf-8")
     (ROOT / "tags.html").write_text(tags_page(articles), encoding="utf-8")
+    movies = parse_movies(MOVIES_FILE)
+    (ROOT / "movies.html").write_text(movies_page(movies), encoding="utf-8")
     (ROOT / "feed.xml").write_text(feed_xml(articles), encoding="utf-8")
-    print(f"生成完了: 記事{len(articles)}件 / index.html / tags.html / feed.xml")
+    movie_count = sum(len(v) for v in movies.values())
+    print(f"生成完了: 記事{len(articles)}件 / 映画{movie_count}本 / "
+          "index.html / tags.html / movies.html / feed.xml")
 
 
 if __name__ == "__main__":
