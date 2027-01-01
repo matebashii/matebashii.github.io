@@ -521,16 +521,24 @@ def tags_page(articles):
 
 def parse_movies(path):
     """movies.md を読む。形式: ## 年 の見出しの下に
-    - 見た日(YYYY-MM-DD、省略可) | タイトル | 一言感想(省略可)"""
+    - 見た日(YYYY-MM-DD、省略可) | タイトル | 一言感想(省略可)
+      説明文（次の行に2文字下げ、省略可）"""
     by_year = {}
     if not path.exists():
         return by_year
     year = None
-    for line in path.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
+    last_entry = None
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        # 映画の行の次の行に2文字下げて書かれた説明文
+        if last_entry is not None and re.match(r"^\s{2,}\S", raw):
+            desc = raw.strip()
+            last_entry["desc"] = (last_entry["desc"] + desc) if last_entry["desc"] else desc
+            continue
+        line = raw.strip()
         m = re.match(r"^##\s*(\d{4})", line)
         if m:
             year = m.group(1)
+            last_entry = None
             continue
         m = re.match(r"^[-*]\s+(.*)", line)
         if not m:
@@ -546,8 +554,8 @@ def parse_movies(path):
         y = date_str[:4] if date_str else year
         if not y:
             continue
-        by_year.setdefault(y, []).append(
-            {"date": date_str, "title": title, "note": note})
+        last_entry = {"date": date_str, "title": title, "note": note, "desc": ""}
+        by_year.setdefault(y, []).append(last_entry)
     for entries in by_year.values():
         entries.sort(key=lambda e: e["date"], reverse=True)
     return by_year
@@ -562,8 +570,10 @@ def movies_page(by_year):
             date_html = fmt_date(e["date"]) if e["date"] else "—"
             note_html = (f'\n            <span class="movie-note">{html.escape(e["note"])}</span>'
                          if e["note"] else "")
+            desc_html = (f'\n            <p class="movie-desc">{html.escape(e.get("desc", ""))}</p>'
+                         if e.get("desc") else "")
             lis.append(f"""          <li><span class="date">{date_html}</span>
-            <span class="movie-title">{html.escape(e['title'])}</span>{note_html}</li>""")
+            <span class="movie-title">{html.escape(e['title'])}</span>{desc_html}{note_html}</li>""")
         sections.append(f"""      <section id="movies-{y}">
         <h2>{y}年（{len(entries)}本）</h2>
         <ul class="movie-list">
@@ -573,7 +583,7 @@ def movies_page(by_year):
     body = "\n".join(sections) if sections else \
         '      <p class="empty-msg">まだ記録はありません。</p>'
     return head(f"映画の記録 — {SITE_NAME}",
-                f"{SITE_NAME}の映画の記録。見た映画と、一言だけの記録。",
+                f"{SITE_NAME}の映画の記録。見た映画と、その作品についての記録。",
                 "movies.html") + f"""  <style>{CSS_COMMON}
     header {{ margin-bottom: 48px; text-align: center; }}
     .site-title {{ font-size: 16px; letter-spacing: 0.2em; margin: 0 0 8px; font-weight: 400; }}
@@ -588,9 +598,10 @@ def movies_page(by_year):
     .movie-list .date {{ color: #71805a; white-space: nowrap; font-size: 13px;
                           flex: 0 0 76px; padding-top: 3px; }}
     .movie-title {{ flex: 1 1 200px; }}
+    .movie-desc {{ flex: 1 1 100%; margin: 2px 0 0 92px; font-size: 14px; line-height: 1.9; color: #4f612e; }}
     .movie-note {{ flex: 1 1 100%; margin-left: 92px; font-size: 13px; color: #5f7040; }}
     @media (max-width: 420px) {{
-      .movie-note {{ margin-left: 0; }}
+      .movie-desc, .movie-note {{ margin-left: 0; }}
     }}
     .empty-msg {{ color: #71805a; font-size: 14px; }}
     .back-link {{ margin-top: 56px; text-align: center; font-size: 14px; }}
@@ -604,7 +615,7 @@ def movies_page(by_year):
       <p class="page-label">映画の記録</p>
     </header>
     <main>
-      <p class="intro">見た映画と、一言だけの記録。</p>
+      <p class="intro">見た映画と、その作品についての記録。</p>
 {body}
       <p class="back-link"><a href="./">← 記憶へ戻る</a></p>
     </main>
