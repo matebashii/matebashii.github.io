@@ -17,7 +17,7 @@ MOVIES_FILE = ROOT / "movies.md"
 SITE_NAME = "マテ葉椎"
 SITE_DESC = "水辺や街の隙間、自転車で巡った場所や、手元で試している小さな実験の個人アーカイブ。"
 SITE_URL = "https://matebashii.github.io/"
-YEAR = date.today().year
+YEAR = f"2026-{date.today().year}" if date.today().year > 2026 else "2026"
 
 CATEGORIES = {
     "雑識": ("zoshiki", "<ruby>雑識<rt>ぞうしき</rt></ruby>"),
