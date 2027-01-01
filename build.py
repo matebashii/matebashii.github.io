@@ -420,7 +420,7 @@ def index_page(articles, movies=None, heroes=None):
         <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
         <script>
           const places = [
-            ["来島海峡大橋", 34.1219, 132.9847],
+            ["来島海峡大橋", 34.1206, 132.9975],
             ["東京ドイツ村", 35.4058, 140.0534],
             ["ラウンドワンスタジアム武蔵村山店", 35.7353, 139.3823],
             ["ENEOS 16号線袖ヶ浦インターSS付近", 35.4171, 139.9578]
