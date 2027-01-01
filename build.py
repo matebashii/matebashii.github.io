@@ -395,13 +395,13 @@ def index_page(articles, movies=None):
       <section id="about">
         <div class="section-header"><h2>このサイトについて</h2></div>
         <p class="about-text">観察と実験の個人アーカイブ。</p>
-        <p class="about-text">マテ葉椎：マテリアル（素材）の葉を、一枚ずつ綴じていく木のこと。もともとは千葉のあたりに多い常緑樹の名前から。</p>
         <ul class="category-list">
           <li><strong><ruby>雑識<rt>ぞうしき</rt></ruby></strong>：出かけた場所の観察や、調べたこと・考えたことをまとめた読み物。</li>
           <li><strong>断片</strong>：写真を中心とした、風景の切り取りや短いメモ。</li>
           <li><strong>試作</strong>：手を動かして試したことや、小さな実験の経過。</li>
           <li><strong>映画</strong>：見た映画の記録と、あらすじや見どころ。</li>
         </ul>
+        <p class="about-text" style="font-size:13px; margin-top:24px;">マテ葉椎：マテリアル（素材）の葉を、一枚ずつ綴じていく木のこと。もともとは千葉のあたりに多い常緑樹の名前から。</p>
       </section>
       <p class="counter"><span class="digits" id="counter-digits"></span></p>
       <script>
